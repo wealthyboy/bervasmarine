@@ -67,6 +67,30 @@
   <div class="scrollup"><i class="fa fa-angle-up"></i></div>
   <!-- End scroll top -->
   
+  <?php require_once __DIR__ . '/assets/ai-editor/auth.php'; ?>
+  <?php if (bervas_ai_logged_in()): ?>
+  <link rel="stylesheet" href="/assets/ai-editor/assets/editor.css">
+  <div id="bervas-ai-editor" data-endpoint="/assets/ai-editor/api.php">
+    <button type="button" id="bervas-ai-toggle" aria-expanded="false" aria-controls="bervas-ai-panel">AI Editor</button>
+    <section id="bervas-ai-panel" hidden aria-label="AI website editor">
+      <div class="bervas-ai-top"><strong>Bervas AI Editor</strong><button type="button" id="bervas-ai-close" aria-label="Close">×</button></div>
+      <p class="bervas-ai-note">File uploads and chat notes are available. AI code editing is not connected yet.</p>
+      <div id="bervas-ai-messages" role="log" aria-live="polite"></div>
+      <form id="bervas-ai-form" enctype="multipart/form-data">
+        <label for="bervas-ai-file">Attach a file (PDF, image, DOCX or TXT)</label>
+        <input id="bervas-ai-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt">
+        <label for="bervas-ai-message">Message</label>
+        <textarea id="bervas-ai-message" maxlength="4000" rows="3" placeholder="Describe what you want to change..."></textarea>
+        <button type="submit">Save message</button>
+      </form>
+      <a class="bervas-ai-logout" href="/assets/ai-editor/logout.php">Log out</a>
+    </section>
+  </div>
+  <script src="/assets/ai-editor/assets/editor.js" defer></script>
+  <?php else: ?>
+  <div class="bervas-ai-login-link"><a href="/assets/ai-editor/login.php">Editor login</a></div>
+  <?php endif; ?>
+
   <!-- Tether JS -->
   <script src="assets/js/js.js"></script>
 
