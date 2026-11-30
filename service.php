@@ -1,143 +1,59 @@
-<?php include 'header.php';
-include 'database.php';
-$key =  !empty($_GET['service']) ? $_GET['service'] : '';
+<?php
+require_once 'database.php';
 
-?>  
-  
- <!-- Breadcroumbs start -->
-  <div class="wshipping-content-block wshipping-breadcroumb inner-bg-1">
-    <div class="container">
-      <div class="row">
-         <div class="col-12 col-lg-7">
-            <h1><?php echo !empty($_GET['service']) ? $_GET['service'] : ''?></h1>
-            <a href="index.html" title="Home">Home</a> / Services /<?php echo !empty($_GET['service']) ? $_GET['service'] : ''?>
-            
-         </div>
-         
+$serviceName = $_GET['service'] ?? '';
+$legacyServiceNames = [
+    'Physical Bunker Supplier' => 'Diesel Bunker Supply',
+    'Lubricant and Fresh water' => 'Fresh Water Supply',
+];
+$serviceName = is_string($serviceName) ? ($legacyServiceNames[$serviceName] ?? $serviceName) : '';
+$service = $services[$serviceName] ?? null;
+
+if (!$service) {
+    http_response_code(404);
+}
+
+include 'header.php';
+$pageTitle = $service ? $serviceName : 'Service not found';
+?>
+
+<div class="wshipping-content-block wshipping-breadcroumb inner-bg-1">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 col-lg-7">
+        <h1><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
+        <a href="index.php">Home</a> / <a href="services.php">Services</a>
       </div>
     </div>
   </div>
-  <!-- Breadcroumbs end -->
-  
-  <!-- About content start -->  
-  <div class="wshipping-content-block">
-    <div class="container">
-      <div class="row flex-lg-row-reverse">
-         <div class="col-12 col-lg-9">
-            <div class="right-block">
-               <h2 class="text-uppercase"><?php echo  $key?></h2>
-<!--                <img src="assets/images/company-overview.jpg" alt="" class="img-responsive feat-img"/> -->
-               <p><?php echo $services[$key]['description']?></p>
-               
-            </div>   
-         </div>
-         <div class="col-12 col-lg-3">
-            <div class="left-block left-menu">
-               <ul>
-                 <?php foreach ($services as $key => $details):?>
-               
-                    <li class="<?php echo $_GET['service'] == $key ? 'active' : ''?>"><a href="service.php?service=<?php echo $key?>" title="<?php echo $key; ?>
-                    "><?php echo $key; ?>
-                    </a></li>
-                  
-                  <?php endforeach;?> 
-                   
-               </ul>
-            </div>
-            <div class="left-block wow fadeInUp">
-               
-            
-            </div>
+</div>
 
-           
-         </div>
+<div class="wshipping-content-block" id="maincontent">
+  <div class="container">
+    <div class="row flex-lg-row-reverse">
+      <div class="col-12 col-lg-9">
+        <div class="right-block">
+          <?php if ($service): ?>
+            <p><?= htmlspecialchars($service['description'], ENT_QUOTES, 'UTF-8') ?></p>
+            <a href="contact.php" class="wshipping-button">Enquire about this service</a>
+          <?php else: ?>
+            <p>This service is currently unavailable. <a href="services.php">View our current services</a>.</p>
+          <?php endif; ?>
+        </div>
+      </div>
+      <div class="col-12 col-lg-3">
+        <nav class="left-block left-menu" aria-label="Services">
+          <ul>
+            <?php foreach (array_keys($services) as $name): ?>
+              <li<?= $serviceName === $name ? ' class="active"' : '' ?>>
+                <a href="service.php?service=<?= rawurlencode($name) ?>"<?= $serviceName === $name ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></a>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        </nav>
       </div>
     </div>
   </div>
-  <!-- About content end -->
-   
-  
-  <!-- Our Team start-->  
-  <div class="wshipping-content-block ">
-    <div class="container wow fadeInUp">
-      <div class="row">
-         <div class="col-12 col-lg-12 ">
-            <div class="">
-               <h2>Management Team</h2>
-               <p>Bervas Marine is at the verge of expansion. Incorporated barely
+</div>
 
-
-two years ago, the company has attained such an enviable feat under the sole management of
-
-
-its managing director and chief executive officer in collaboration with his well trained
-
-
-administrative staff and technicians.</p>
-            </div>
-         </div>
-      </div>
-      <div class="row">
-         <div class="col-12 col-sm-6 col-lg-3">
-            <div class="team-block">
-               <div class="team-image">
-               
-                  <div class="team-figure">
-                    
-                  </div>
-               </div>
-               <div class="team-text">
-                  <h5>Iyaduah V. Igietemho  </h5>
-                  <p>Chief Executive Officer</p>
-               </div>
-            </div>
-         </div>
-         <div class="col-12 col-sm-6 col-lg-3">
-            <div class="team-block">
-               <div class="team-image">
-                  
-                  <div class="team-figure">
-                     
-                  </div>
-               </div>
-               <div class="team-text">
-                  <h5>Blessing O Igietemho</h5>
-                  <p>Director</p>
-               </div>
-            </div>
-         </div>
-         <div class="col-12 col-sm-6 col-lg-3">
-            <div class="team-block">
-               <div class="team-image">
-                  
-                  <div class="team-figure">
-                      
-                  </div>
-               </div>
-               <div class="team-text">
-                  <h5>John A. Omoughie</h5>
-                  <p>General Manager</p>
-               </div>
-            </div>
-         </div>
-         <div class="col-12 col-sm-6 col-lg-3">
-            <div class="team-block">
-               <div class="team-image">
-                  
-                  <div class="team-figure">
-                     
-                  </div>
-               </div>
-               <div class="team-text">
-                  <h5>Capt Tunde Akinmuleya</h5>
-                  <p>Merchant Captain</p>
-               </div>
-            </div>
-         </div>
-      </div>
-    </div>
-  </div>
-  <!-- Our Team end--> 
-    
- 
-  <?php include 'footer.php';?>html>
+<?php include 'footer.php'; ?>

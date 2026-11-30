@@ -8,8 +8,9 @@
            <div class="col-12 col-md-6 col-lg-4">
               <div class="footer-wiz">
                  <h3 class="footer-logo"><img src="assets/images/image_1.png" alt="footer logo"/></h3>
-                 <p>Marine Services ,Oil & Gas ,General Supplies</p>
+                 <p>Marine and vessel support services</p>
                  <ul class="footer-contact">
+                    <li><i class="fa fa-map-marker" aria-hidden="true"></i> <?= htmlspecialchars($settings['site_address'], ENT_QUOTES, 'UTF-8') ?></li>
                     <li><i class="fa fa-phone"></i><?php echo $settings['site_tel']?></li>
                     <li><i class="fa fa-envelope"></i> <?php echo $settings['site_email']?></li>
                     
@@ -27,6 +28,8 @@
                  <ul>
                     <li><a href="index.php">Home</a></li>
                     <li><a href="about.php">About Us</a></li>
+                    <li><a href="about.php#board">Board of Directors</a></li>
+                    <li><a href="assets/bervas-marine-corporate-profile.pdf" download>Download Brochure</a></li>
                     <li><a href="contact.php">Contact Us</a></li>
                     
                  </ul>

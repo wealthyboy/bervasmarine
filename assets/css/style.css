@@ -243,6 +243,12 @@ a#skiptocontent:active, a#skiptocontent:focus{
 	background-image:url('/assets/images/lady_katina.jpeg')
 	
 }
+.ship-to-ship {
+	background-image: url('../images/fuel_oil.jpg');
+}
+.marine-security {
+	background-image: url('../images/inner-banner.jpg');
+}
 .fuel_oil {
 	background-image: url('/assets/images/fuel_oil.jpg')
 }
@@ -2017,6 +2023,40 @@ span.counter-icon {
 }
 .team-text p {
 	margin: 0px;
+}
+
+/*-------------- Board of Directors ------------------*/
+
+.bervas-board {
+	scroll-margin-top: 100px;
+}
+.bervas-board h2 {
+	color: #242424;
+	font-size: 36px;
+	font-weight: 700;
+	margin: 0 0 20px;
+}
+.bervas-board-card {
+	width: 100%;
+	margin-top: 16px;
+	padding: 32px;
+	border-radius: 8px;
+	background: #f4f5f6;
+}
+.bervas-board-card h3 {
+	color: #242424;
+	font-weight: 700;
+	margin: 10px 0 14px;
+}
+.bervas-board-card p {
+	margin: 0;
+}
+.bervas-board-card .bervas-board-role {
+	color: #a40020;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .12em;
+	text-transform: uppercase;
 }
 
 /********************** Contact us Css **********************/

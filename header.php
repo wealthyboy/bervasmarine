@@ -1,5 +1,7 @@
- <?php include 'config.php';         include 'database.php';
- ?><!DOCTYPE html>
+<?php
+require_once 'config.php';
+require_once 'database.php';
+?><!DOCTYPE html>
 <html lang="en-US">
 <head>
     <meta charset="utf-8">
@@ -93,13 +95,11 @@
              </li>
                <li ><a href="about.php">About Us</a>  
              </li>
-             <li ><a href="#">Services</a>
+             <li ><a href="services.php">Services</a>
                 <ul>
-                 <?php foreach ($services as $key => $details):?>
-                
-                   <li ><a href="service.php?service=<?php echo $key ?>"><?php echo $key?></a></li>
-                <?php endforeach;?> 
-                 
+                  <?php foreach (array_keys($services) as $name): ?>
+                    <li><a href="service.php?service=<?= rawurlencode($name) ?>"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></a></li>
+                  <?php endforeach; ?>
                 </ul>
              </li>
            

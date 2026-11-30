@@ -1,33 +1,24 @@
-<?php 
+<?php
 
 $services = [
-	
-		'Physical Bunker Supplier'=>[
-			'image'=>'bunkering',
-			
-			'teaser'=>'At Bervas Marine, we provide you fuel for your ships to safely operate  and depart for their next port of call. We understand the different requirements and operations of each type of vessel.',
-			 'description'=>'We provide you fuel for your ships to safely operate   and depart for their next port of call. We understand the different requirements and operations of each type of vessel. We are familiar with the different conditions and restrictions of each port in the country.
-				With these knowledge, we are your best option for meeting your needs. '
-		],
-		'Fuel Oil'=>[
-				'image'=>'fuel_oil',
-				'teaser'=>'Bervas Marine fuel oil supply objective is to provide a safe, immediate transfer of fuel, combined with superior customer service. Our industry experience and buying power allows us to provide our customers with.',
-				'description'=>'We provide you fuel for your ships to safely operate   and depart for their next port of call. We understand the different requirements and operations of each type of vessel. We are familiar with the different conditions and restrictions of each port in the country.
-				With these knowledge, we are your best option for meeting your needs. '
-		],
-		'Gas/MDO oil'=>[
-				'image'=>'gas_oil',
-				'teaser'=>'At Bervas Marine, With a strong customer base we can  provide you any amount of gas oil for your ships to safely operate  and depart for their next port of call.',
-				'description'=>'We provide you Gas/MDO OIL for your ships to safely operate   and depart for their next port of call. We understand the different requirements and operations of each type of vessel. We are familiar with the different conditions and restrictions of each port in the country.
-				With these knowledge, we are your best option for meeting your needs. '
-						],
-		'Lubricant and Fresh water'=>[
-				'image'=>'water',
-				'teaser'=>'Good and safe drinking water is essential on-board your offshore platform or rig.  Be sure to get clean and portable water from us at Bervas Marine.',
-				'description'=>'Good and safe drinking water is essential on-board your offshore platform or rig.  Be sure to get clean and portable water from us at Bervas Marine.',
-				
-						],
-	
-]
-
-?>
+    'Diesel Bunker Supply' => [
+        'image' => 'bunkering',
+        'teaser' => 'Marine diesel sourcing and delivery coordination for vessels.',
+        'description' => 'Bervas Marine coordinates diesel bunker supply around vessel specifications, quantities, port calls and schedules. We clarify delivery arrangements and documentation before supply, with attention to fuel specifications, measurement and safe transfer practices.',
+    ],
+    'Fresh Water Supply' => [
+        'image' => 'water',
+        'teaser' => 'Fresh-water replenishment planned around crew and vessel needs.',
+        'description' => 'We coordinate fresh-water supply at berth, at anchorage or at another suitable location. We plan around the requested quantities, vessel access and delivery windows, and consider source suitability, hygienic transfer and documentation according to the agreed requirements.',
+    ],
+    'Ship-to-Ship Operations' => [
+        'image' => 'ship-to-ship',
+        'teaser' => 'Vessel-to-vessel transfer coordination with qualified specialists.',
+        'description' => 'Bervas Marine provides commercial and operational support for ship-to-ship operations. We help align schedules, information and procedures among vessel representatives and qualified providers, with attention to operating conditions, readiness and applicable maritime requirements.',
+    ],
+    'Marine Security Services' => [
+        'image' => 'marine-security',
+        'teaser' => 'Marine security coordination with appropriately authorised providers.',
+        'description' => 'We help identify suitable security arrangements for vessels, crews, cargo and offshore assets. Our approach considers the route, operating environment, reporting procedures and applicable legal requirements, and includes liaison with authorised providers where necessary.',
+    ],
+];
