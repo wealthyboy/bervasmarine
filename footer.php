@@ -67,13 +67,11 @@
   <div class="scrollup"><i class="fa fa-angle-up"></i></div>
   <!-- End scroll top -->
   
-  <?php require_once __DIR__ . '/assets/ai-editor/auth.php'; ?>
-  <?php if (bervas_ai_logged_in()): ?>
-  <link rel="stylesheet" href="/assets/ai-editor/assets/editor.css">
+  <?php if ($bervasEditorAuthenticated ?? false): ?>
   <div id="bervas-ai-editor" data-endpoint="/assets/ai-editor/api.php">
-    <button type="button" id="bervas-ai-toggle" aria-expanded="false" aria-controls="bervas-ai-panel">AI Editor</button>
-    <section id="bervas-ai-panel" hidden aria-label="AI website editor">
-      <div class="bervas-ai-top"><strong>Bervas AI Editor</strong><button type="button" id="bervas-ai-close" aria-label="Close">×</button></div>
+    <button type="button" id="bervas-ai-toggle" aria-expanded="<?= $bervasEditorOpen ? 'true' : 'false' ?>" aria-controls="bervas-ai-panel"<?= $bervasEditorOpen ? ' hidden' : '' ?>>AI Editor</button>
+    <section id="bervas-ai-panel" aria-labelledby="bervas-ai-title"<?= $bervasEditorOpen ? '' : ' hidden' ?>>
+      <div class="bervas-ai-top"><strong id="bervas-ai-title">Bervas AI Editor</strong><button type="button" id="bervas-ai-close" aria-label="Minimize AI Editor" title="Minimize">−</button></div>
       <p class="bervas-ai-note">File uploads and chat notes are available. AI code editing is not connected yet.</p>
       <div id="bervas-ai-messages" role="log" aria-live="polite"></div>
       <form id="bervas-ai-form" enctype="multipart/form-data">
@@ -81,12 +79,15 @@
         <input id="bervas-ai-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt">
         <label for="bervas-ai-message">Message</label>
         <textarea id="bervas-ai-message" maxlength="4000" rows="3" placeholder="Describe what you want to change..."></textarea>
-        <button type="submit">Save message</button>
+        <button type="submit" disabled>Save message</button>
       </form>
-      <a class="bervas-ai-logout" href="/assets/ai-editor/logout.php">Log out</a>
+      <form class="bervas-ai-logout" method="post" action="/assets/ai-editor/logout.php">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars(bervas_ai_csrf(), ENT_QUOTES, 'UTF-8') ?>">
+        <button type="submit">Log out</button>
+      </form>
     </section>
   </div>
-  <script src="/assets/ai-editor/assets/editor.js?v=20261201060100" defer></script>
+  <script src="/assets/ai-editor/assets/editor.js?v=2026120102" defer></script>
   <?php endif; ?>
 
   <!-- Tether JS -->

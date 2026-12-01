@@ -1,6 +1,14 @@
 <?php
 require_once 'config.php';
 require_once 'database.php';
+require_once __DIR__ . '/assets/ai-editor/auth.php';
+
+// Open the editor session before sending any page markup, even with PHP buffering off.
+header('Cache-Control: private, no-store');
+header('Vary: Cookie', false);
+$bervasEditorAuthenticated = bervas_ai_logged_in();
+$bervasEditorOpen = $bervasEditorAuthenticated
+    && in_array(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), ['/', '/index.php'], true);
 ?><!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -48,6 +56,9 @@ require_once 'database.php';
     
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="assets/css/responsive.css">
+    <?php if ($bervasEditorAuthenticated): ?>
+    <link rel="stylesheet" href="/assets/ai-editor/assets/editor.css?v=2026120102">
+    <?php endif; ?>
     
     <!-- jQuery -->
     <script src="assets/js/jquery-2.1.3.min.js"></script>
