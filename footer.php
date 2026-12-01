@@ -86,9 +86,7 @@
       <a class="bervas-ai-logout" href="/assets/ai-editor/logout.php">Log out</a>
     </section>
   </div>
-  <script src="/assets/ai-editor/assets/editor.js" defer></script>
-  <?php else: ?>
-  <div class="bervas-ai-login-link"><a href="/assets/ai-editor/login.php">Editor login</a></div>
+  <script src="/assets/ai-editor/assets/editor.js?v=20261201060100" defer></script>
   <?php endif; ?>
 
   <!-- Tether JS -->
