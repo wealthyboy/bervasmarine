@@ -1,72 +1,4 @@
-
-  <!-- Footer start -->
-  <footer class="site-footer">
-    <!-- Footer Top start -->
-    <div class="footer-top-area wow fadeInUp">
-      <div class="container">
-        <div class="row">
-           <div class="col-12 col-md-6 col-lg-4">
-              <div class="footer-wiz">
-                 <h3 class="footer-logo"><img src="assets/images/image_1.png" alt="footer logo"/></h3>
-                 <p>Marine and vessel support services</p>
-                 <ul class="footer-contact">
-                    <li><i class="fa fa-map-marker" aria-hidden="true"></i> <?= htmlspecialchars($settings['site_address'], ENT_QUOTES, 'UTF-8') ?></li>
-                    <li><i class="fa fa-phone"></i><?php echo $settings['site_tel']?></li>
-                    <li><i class="fa fa-envelope"></i> <?php echo $settings['site_email']?></li>
-                    
-                 </ul>
-              </div>
-              <div class="top-social bottom-social">
-                <a href="#"><i class="fa fa-facebook"></i></a>
-                <a href="#"><i class="fa fa-twitter"></i></a>
-               
-             </div>
-           </div>
-           <div class="col-12 col-md-6 col-lg-4">
-             <div class="footer-wiz footer-menu">
-                 <h3 class="footer-wiz-title">Quick Links</h3>
-                 <ul>
-                    <li><a href="index.php">Home</a></li>
-                    <li><a href="about.php">About Us</a></li>
-                    <li><a href="about.php#board">Board of Directors</a></li>
-                    <li><a href="assets/bervas-marine-corporate-profile.pdf" download>Download Brochure</a></li>
-                    <li><a href="contact.php">Contact Us</a></li>
-                    
-                 </ul>
-              </div>
-           </div>
-          
-           <div class="col-12 col-md-6 col-lg-4">
-              <div class="footer-wiz">
-                 <h3 class="footer-wiz-title">Opening Hours</h3>
-                 <ul class="open-hours">
-                   <li><span>Mon to Fri:</span> <span class="text-right">08:30AM to 05:30PM</span></li>
-                   <li><span>Sun:</span> <span class="text-right">8:30 50 to 06:30pm</span></li>
-                 </ul>
-                
-              </div>
-           </div>
-        </div>
-     </div>
-   </div>
-   <!-- footer top end -->
-   
-   <!-- copyright start -->
-   <div class="footer-bottom-area">
-     <div class="container">
-        <div class="row">
-           <div class="col-12 col-lg-6">Copyright © <?php echo date('Y')?> <span><?php echo $settings['site_name']?></span>. All Rights Reserved</div>
-         </div>
-      </div>     
-    </div>
-    <!-- copyright end -->
-  </footer> 
-  <!-- Footer end -->
-  
-  <!-- Start scroll top -->
-  <div class="scrollup"><i class="fa fa-angle-up"></i></div>
-  <!-- End scroll top -->
-  
+<footer class="footer"><div class="wrap footer-grid"><div><a class="brand footer-brand" href="index.php"><span class="brand-mark">⚓</span><span><strong>BERVAS <em>MARINE</em></strong><small>SERVICES LIMITED</small></span></a><p>Dependable vessel support, practical problem-solving and responsible maritime service coordination.</p><span class="footer-rc">RC 986747 · Apapa, Lagos, Nigeria</span></div><div><h4>Explore</h4><a href="index.php">Home</a><a href="about.php">About Bervas</a><a href="services.php">Our Services</a><a href="about.php#board">Leadership</a></div><div><h4>Our Services</h4><?php foreach (array_keys($services) as $name): ?><a href="service.php?service=<?= rawurlencode($name) ?>"><?= htmlspecialchars($name,ENT_QUOTES,'UTF-8') ?></a><?php endforeach; ?></div><div><h4>Contact</h4><p>34 Payne Crescent, Apapa, Lagos, Nigeria</p><a href="mailto:info@bervasmarine.com">info@bervasmarine.com</a><a href="tel:+2348033579601">0803 357 9601</a><a href="tel:+23418819839">01-8819839</a></div></div><div class="wrap footer-bottom"><span>© <?= date('Y') ?> Bervas Marine Services Limited. All rights reserved.</span><a href="assets/bervas-marine-corporate-profile.pdf" download>Download company profile ↗</a></div></footer>
   <?php if ($bervasEditorAuthenticated ?? false): ?>
   <div id="bervas-ai-editor" data-endpoint="/assets/ai-editor/api.php">
     <button type="button" id="bervas-ai-toggle" aria-expanded="<?= $bervasEditorOpen ? 'true' : 'false' ?>" aria-controls="bervas-ai-panel"<?= $bervasEditorOpen ? ' hidden' : '' ?>>AI Editor</button>
@@ -98,8 +30,4 @@
   <script src="/assets/ai-editor/assets/editor.js?v=2026120104" defer></script>
   <?php endif; ?>
 
-  <!-- Tether JS -->
-  <script src="assets/js/js.js"></script>
-
-</body>
-</html>
+<script src="assets/js/bervas-modern.js?v=20261201" defer></script></body></html>
