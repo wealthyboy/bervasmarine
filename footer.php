@@ -95,7 +95,7 @@
       </form>
     </section>
   </div>
-  <script src="/assets/ai-editor/assets/editor.js?v=2026120103" defer></script>
+  <script src="/assets/ai-editor/assets/editor.js?v=2026120104" defer></script>
   <?php endif; ?>
 
   <!-- Tether JS -->
