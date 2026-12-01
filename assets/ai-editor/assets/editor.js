@@ -13,16 +13,54 @@
   const previews = document.getElementById('bervas-ai-attachments');
   const attachmentError = document.getElementById('bervas-ai-attachment-error');
   const submit = form.querySelector('button[type="submit"]');
+  const editMode = document.getElementById('bervas-ai-mode-edit');
+  const notesMode = document.getElementById('bervas-ai-mode-notes');
+  const modeNote = document.getElementById('bervas-ai-note');
+  const hint = form.querySelector('.bervas-ai-hint');
+  const undo = document.getElementById('bervas-ai-undo');
+  const themeStylesheet = document.getElementById('bervas-theme-stylesheet');
+  const style = document.createElement('style');
   const MAX_FILES = 5, MAX_SIZE = 10 * 1024 * 1024, MAX_TOTAL = 30 * 1024 * 1024;
   const allowed = /\.(pdf|png|jpe?g|webp|docx|txt)$/i;
+  const editHelp = 'Edit text or styles, or add, move, or remove homepage sections. Changes go live immediately.';
+  const reloadNoticeKey = 'bervas-ai-reload-notice';
   let attachments = [], csrf = '', loading = false, dragDepth = 0;
+  let mode = 'edit', canUndo = false, version = null;
+  const inputByMode = { edit: '', notes: '' };
+
+  function scrollConversation() {
+    log.scrollTop = log.scrollHeight;
+  }
 
   function addMessage(text, kind) {
     const entry = document.createElement('p');
     entry.className = 'bervas-ai-msg ' + kind;
     entry.textContent = text;
     log.appendChild(entry);
-    log.scrollTop = log.scrollHeight;
+    scrollConversation();
+  }
+  function onHomepage() {
+    return window.location.pathname === '/' || window.location.pathname === '/index.php';
+  }
+  function reloadHomepage(result, notice) {
+    if (result.reload !== true || !onHomepage()) return false;
+    try {
+      window.sessionStorage.setItem(reloadNoticeKey, notice);
+    } catch {
+      // The layout can still refresh when browser storage is blocked.
+    }
+    window.location.reload();
+    return true;
+  }
+  function restoreReloadNotice() {
+    if (!onHomepage()) return;
+    try {
+      const notice = window.sessionStorage.getItem(reloadNoticeKey);
+      window.sessionStorage.removeItem(reloadNoticeKey);
+      if (notice) addMessage(notice, 'system');
+    } catch {
+      // There is no notice to restore when browser storage is blocked.
+    }
   }
   function setPanelOpen(open, moveFocus = false) {
     panel.hidden = !open;
@@ -31,7 +69,28 @@
     if (moveFocus) (open ? message : toggle).focus({ preventScroll: true });
   }
   function updateSubmit() {
-    submit.disabled = loading || !csrf || (!message.value.trim() && attachments.length === 0);
+    const hasContent = message.value.trim() || (mode === 'notes' && attachments.length);
+    submit.disabled = loading || !csrf || !hasContent;
+    editMode.disabled = notesMode.disabled = loading;
+    undo.disabled = loading || !csrf;
+    undo.hidden = !canUndo;
+    form.setAttribute('aria-busy', String(loading));
+  }
+  function setMode(next) {
+    if (loading || next === mode) return;
+    inputByMode[mode] = message.value;
+    mode = next;
+    message.value = inputByMode[mode];
+    const editing = mode === 'edit';
+    editMode.setAttribute('aria-pressed', String(editing));
+    notesMode.setAttribute('aria-pressed', String(!editing));
+    modeNote.textContent = editing ? editHelp : 'Save a private note or upload a file. Notes and files are not sent to the AI.';
+    message.placeholder = editing ? 'E.g. Change the homepage heading to Ship with confidence' : 'Write a private note or attach files';
+    submit.textContent = editing ? 'Apply live' : 'Save note';
+    hint.textContent = editing ? 'Enter to apply · Shift+Enter for new line' : 'Enter to save · Shift+Enter for new line';
+    fileInput.parentElement.hidden = previews.hidden = editing;
+    showError();
+    updateSubmit();
   }
   function showError(text = '') {
     attachmentError.textContent = text;
@@ -76,6 +135,7 @@
     });
   }
   function addFiles(files) {
+    if (loading || mode !== 'notes') return;
     showError();
     for (const file of Array.from(files)) {
       if (!allowed.test(file.name)) { showError('Unsupported file type: ' + file.name); continue; }
@@ -94,6 +154,66 @@
     if (!response.ok || !result) throw new Error(result?.error || 'The editor could not complete this request.');
     return result;
   }
+  async function themeRequest(action, values = {}) {
+    const options = action ? {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify({ action, csrf, ...values }),
+    } : {};
+    const response = await fetch(root.dataset.themeEndpoint, { ...options, cache: 'no-store', credentials: 'same-origin' });
+    if (response.status === 401) { csrf = ''; throw new Error('Your editor session has expired. Sign in again.'); }
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.ok !== true) throw new Error(result?.error || 'The live editor could not complete this request.');
+    if (typeof result.version === 'string') version = result.version;
+    return result;
+  }
+  function showLiveCopy(copy) {
+    if (!copy || typeof copy !== 'object' || Array.isArray(copy)) return;
+    document.querySelectorAll('[data-bervas-copy]').forEach(element => {
+      const key = element.getAttribute('data-bervas-copy');
+      if (Object.prototype.hasOwnProperty.call(copy, key) && typeof copy[key] === 'string' && element.textContent !== copy[key]) {
+        element.textContent = copy[key];
+      }
+    });
+  }
+  function showLiveTheme(result) {
+    if (typeof result.css !== 'string') throw new Error('Refresh to see the current live page.');
+    style.textContent = result.css;
+    if (!style.isConnected) document.head.appendChild(style);
+    if (themeStylesheet) themeStylesheet.disabled = true;
+    showLiveCopy(result.copy);
+    canUndo = result.canUndo === true;
+  }
+  async function applyLive(instruction) {
+    const status = document.createElement('p');
+    status.className = 'bervas-ai-msg system';
+    status.textContent = 'Applying your change to the live site…';
+    log.appendChild(status);
+    scrollConversation();
+    try {
+      const result = await themeRequest('apply', { instruction });
+      const notice = result.message || 'Live site updated.';
+      if (reloadHomepage(result, notice)) return;
+      showLiveTheme(result);
+      addMessage(instruction, 'user');
+      addMessage(notice, 'system');
+      if (message.value.trim() === instruction) message.value = '';
+    } finally {
+      status.remove();
+    }
+  }
+  async function undoLive() {
+    if (loading || !csrf || !canUndo) return;
+    loading = true; updateSubmit();
+    try {
+      const result = await themeRequest('undo', { version });
+      const notice = result.message || 'The last live change was undone.';
+      if (reloadHomepage(result, notice)) return;
+      showLiveTheme(result);
+      addMessage(notice, 'system');
+    } catch (error) { addMessage(error.message, 'error'); }
+    finally { loading = false; updateSubmit(); }
+  }
   async function loadEditor() {
     if (csrf || loading) return;
     loading = true; updateSubmit();
@@ -101,14 +221,25 @@
       const result = await editorRequest();
       if (!result.csrf || typeof result.csrf !== 'string') throw new Error('The editor could not start. Refresh the page.');
       csrf = result.csrf;
-      addMessage(result.status, 'system');
+      if (result.status) addMessage(result.status, 'system');
+      try {
+        const theme = await themeRequest();
+        canUndo = theme.canUndo === true;
+        showLiveCopy(theme.copy);
+      } catch (error) { addMessage(error.message, 'error'); }
     } catch (error) { addMessage(error.message, 'error'); }
     finally { loading = false; updateSubmit(); }
   }
   setPanelOpen(!panel.hidden); updateSubmit();
+  restoreReloadNotice();
   if (!panel.hidden) loadEditor();
   toggle.addEventListener('click', () => { setPanelOpen(true, true); loadEditor(); });
   minimize.addEventListener('click', () => setPanelOpen(false, true));
+  editMode.addEventListener('click', () => setMode('edit'));
+  notesMode.addEventListener('click', () => setMode('notes'));
+  undo.addEventListener('click', () => {
+    if (window.confirm('Undo the last change on the live site?')) undoLive();
+  });
   panel.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); setPanelOpen(false, true); }
   });
@@ -126,11 +257,21 @@
   dropzone.addEventListener('dragleave', event => { event.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; dropzone.classList.remove('bervas-ai-dragover'); } });
   dropzone.addEventListener('drop', event => {
     event.preventDefault(); dragDepth = 0; dropzone.classList.remove('bervas-ai-dragover');
-    if (event.dataTransfer?.files?.length) addFiles(event.dataTransfer.files);
+    if (event.dataTransfer?.files?.length) {
+      setMode('notes');
+      addFiles(event.dataTransfer.files);
+    }
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (loading || !csrf || (!message.value.trim() && !attachments.length)) return;
+    if (submit.disabled) return;
+    if (mode === 'edit') {
+      loading = true; updateSubmit();
+      try { await applyLive(message.value.trim()); }
+      catch (error) { addMessage(error.message, 'error'); }
+      finally { loading = false; updateSubmit(); }
+      return;
+    }
     const draft = message.value, selected = [...attachments];
     const data = new FormData();
     data.append('csrf', csrf); data.append('message', draft);

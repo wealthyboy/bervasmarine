@@ -16,7 +16,8 @@ $bervasEditorOpen = $bervasEditorAuthenticated
 <link rel="icon" href="assets/images/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/bervas-modern.css?v=20261201">
-<?php if ($bervasEditorAuthenticated): ?><link rel="stylesheet" href="/assets/ai-editor/assets/editor.css?v=2026120103"><?php endif; ?>
+<link id="bervas-theme-stylesheet" rel="stylesheet" href="/assets/ai-editor/theme-css.php">
+<?php if ($bervasEditorAuthenticated): ?><link rel="stylesheet" href="/assets/ai-editor/assets/editor.css?v=2026120106"><?php endif; ?>
 </head><body><a class="skip-link" href="#maincontent">Skip to content</a>
 <div class="topbar"><div class="wrap topbar-inner"><span>MARITIME SERVICES · OIL & GAS · GENERAL SUPPLIES</span><div><a href="mailto:info@bervasmarine.com">info@bervasmarine.com</a><span class="top-divider">/</span><a href="tel:+2348033579601">0803 357 9601</a></div></div></div>
 <header class="site-header"><div class="wrap nav-wrap"><a class="brand" href="index.php" aria-label="Bervas Marine home"><span class="brand-mark">⚓</span><span><strong>BERVAS <em>MARINE</em></strong><small>SERVICES LIMITED</small></span></a>

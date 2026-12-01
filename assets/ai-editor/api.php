@@ -4,7 +4,7 @@ require __DIR__ . '/auth.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if (!bervas_ai_logged_in()) { http_response_code(401); echo json_encode(['error'=>'Sign in required']); exit; }
-if ($_SERVER['REQUEST_METHOD'] === 'GET') { echo json_encode(['csrf'=>bervas_ai_csrf(), 'status'=>'Chat notes and uploads only; AI editing not connected.']); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'GET') { echo json_encode(['csrf'=>bervas_ai_csrf()]); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 if (!bervas_ai_valid_csrf($_POST['csrf'] ?? null)) { http_response_code(403); echo json_encode(['error'=>'Invalid security token']); exit; }
 $message = trim((string)($_POST['message'] ?? ''));
@@ -46,4 +46,4 @@ $entry=['time'=>gmdate('c'),'user'=>$_SESSION['bervas_editor_user'],'message'=>$
 $log=BERVAS_AI_STORAGE.'/history/'.date('Y-m-d').'.jsonl';
 if (file_put_contents($log, json_encode($entry, JSON_UNESCAPED_SLASHES)."\n", FILE_APPEND|LOCK_EX) === false) { http_response_code(500); echo json_encode(['error'=>'Could not save message']); exit; }
 chmod($log, 0600);
-echo json_encode(['saved'=>true,'message'=>'Message saved. AI editing will be enabled in the next phase.','attachment'=>$fileLabel,'attachments'=>$fileLabels]);
+echo json_encode(['saved'=>true,'message'=>'Saved privately. Attachments are not sent to the AI.','attachment'=>$fileLabel,'attachments'=>$fileLabels]);

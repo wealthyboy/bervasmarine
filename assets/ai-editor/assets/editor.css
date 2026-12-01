@@ -227,7 +227,7 @@
 #bervas-ai-editor .bervas-ai-attach input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
 #bervas-ai-editor .bervas-ai-attach:focus-within { outline:2px solid #125d83; outline-offset:2px; }
 #bervas-ai-editor .bervas-ai-hint { flex:1; font-size:10px; font-weight:400; color:#71818b; }
-#bervas-ai-form button.bervas-ai-send { display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px; min-height:36px; padding:0; border:0; border-radius:50%; background:#125d83; color:#fff; cursor:pointer; }
+#bervas-ai-form button.bervas-ai-send { flex:0 0 auto; min-height:36px; padding:6px 11px; border:0; border-radius:8px; background:#125d83; color:#fff; font-size:12px; cursor:pointer; }
 #bervas-ai-form button.bervas-ai-send:disabled { background:#aab9c2; opacity:1; cursor:not-allowed; }
 #bervas-ai-editor .bervas-ai-attachments { display:flex; flex-wrap:wrap; gap:6px; }
 #bervas-ai-editor .bervas-ai-attachments:empty { display:none; }
@@ -239,3 +239,60 @@
 #bervas-ai-editor .bervas-ai-attachment-error { color:#a21c1c; font-size:11px; margin:5px 2px 0; }
 #bervas-ai-editor .bervas-ai-attachment-error[hidden] { display:none; }
 @media(max-width:420px) { #bervas-ai-editor .bervas-ai-hint { font-size:9px; } #bervas-ai-panel { max-height:calc(100dvh - 24px); } }
+
+#bervas-ai-panel {
+  width: min(410px, calc(100vw - 32px));
+  width: min(410px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  height: min(590px, calc(100vh - 32px));
+  height: min(590px, calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  overflow: auto;
+}
+#bervas-ai-panel .bervas-ai-modes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 7px 10px;
+  background: #fff;
+}
+#bervas-ai-panel .bervas-ai-modes button,
+#bervas-ai-panel .bervas-ai-bottom button {
+  min-height: 36px;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid #cbd8e0;
+  border-radius: 7px;
+  background: #fff;
+  color: #163e54;
+  font: 700 12px/1.3 Arial, sans-serif;
+  cursor: pointer;
+}
+#bervas-ai-panel .bervas-ai-modes button {
+  flex: 1;
+}
+#bervas-ai-panel .bervas-ai-modes button[aria-pressed="true"] {
+  border-color: #125d83;
+  background: #e6f3fa;
+}
+#bervas-ai-panel button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+#bervas-ai-panel .bervas-ai-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#bervas-ai-panel .bervas-ai-bottom {
+  flex-shrink: 0;
+  padding: 0 12px 10px;
+}
+#bervas-ai-panel .bervas-ai-logout {
+  margin-inline-start: auto;
+  padding: 0;
+}
+@media (max-height: 500px) {
+  #bervas-ai-panel .bervas-ai-modes { padding-block: 3px; }
+  #bervas-ai-panel .bervas-ai-note { padding-block: 5px; }
+  #bervas-ai-form { padding-top: 5px; }
+}
