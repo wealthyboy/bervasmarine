@@ -57,7 +57,7 @@ $bervasEditorOpen = $bervasEditorAuthenticated
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="assets/css/responsive.css">
     <?php if ($bervasEditorAuthenticated): ?>
-    <link rel="stylesheet" href="/assets/ai-editor/assets/editor.css?v=2026120102">
+    <link rel="stylesheet" href="/assets/ai-editor/assets/editor.css?v=2026120103">
     <?php endif; ?>
     
     <!-- jQuery -->

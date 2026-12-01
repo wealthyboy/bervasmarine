@@ -213,3 +213,29 @@
   border-radius: 6px;
   font-size: 16px;
 }
+
+/* Bervas AI compact ChatGPT-style composer — scoped to editor only */
+#bervas-ai-panel { overflow: hidden; }
+#bervas-ai-form { display: block; padding: 12px 12px 6px; }
+#bervas-ai-editor .bervas-ai-sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+#bervas-ai-editor .bervas-ai-composer { border: 1px solid #cbd8e0; border-radius: 18px; background: #fff; padding: 9px 10px 8px; transition: border-color .15s, box-shadow .15s; }
+#bervas-ai-editor .bervas-ai-composer:focus-within { border-color: #125d83; box-shadow: 0 0 0 2px #125d831c; }
+#bervas-ai-editor .bervas-ai-composer.bervas-ai-dragover { border: 2px dashed #125d83; background: #eaf5fb; }
+#bervas-ai-form #bervas-ai-message { display:block; width:100%; min-height: 48px; max-height: 130px; resize:vertical; border:0; border-radius:0; padding:8px 3px; outline:none; box-shadow:none; background:transparent; line-height:1.5; font-size:14px; }
+#bervas-ai-editor .bervas-ai-composer-actions { display:flex; align-items:center; gap:9px; }
+#bervas-ai-editor .bervas-ai-attach { position:relative; display:grid; place-items:center; width:34px; height:34px; min-width:34px; margin:0; padding:0; border:1px solid #d9e3e9; border-radius:50%; color:#263b49; font-size:25px; font-weight:400; line-height:1; cursor:pointer; }
+#bervas-ai-editor .bervas-ai-attach input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+#bervas-ai-editor .bervas-ai-attach:focus-within { outline:2px solid #125d83; outline-offset:2px; }
+#bervas-ai-editor .bervas-ai-hint { flex:1; font-size:10px; font-weight:400; color:#71818b; }
+#bervas-ai-form button.bervas-ai-send { display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px; min-height:36px; padding:0; border:0; border-radius:50%; background:#125d83; color:#fff; cursor:pointer; }
+#bervas-ai-form button.bervas-ai-send:disabled { background:#aab9c2; opacity:1; cursor:not-allowed; }
+#bervas-ai-editor .bervas-ai-attachments { display:flex; flex-wrap:wrap; gap:6px; }
+#bervas-ai-editor .bervas-ai-attachments:empty { display:none; }
+#bervas-ai-editor .bervas-ai-file-chip { display:flex; align-items:center; max-width:100%; min-width:0; gap:5px; padding:4px 5px; border-radius:9px; background:#eef4f7; border:1px solid #dce7ed; }
+#bervas-ai-editor .bervas-ai-file-chip img { width:34px; height:34px; object-fit:cover; border-radius:5px; }
+#bervas-ai-editor .bervas-ai-file-icon { display:grid; place-items:center; width:30px; height:34px; border-radius:5px; background:#dbe8f0; color:#125d83; font-size:20px; }
+#bervas-ai-editor .bervas-ai-file-name { max-width:128px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+#bervas-ai-editor button.bervas-ai-remove-file { width:21px; height:21px; min-height:21px; padding:0; border-radius:50%; background:#d5e2e9; color:#314756; font-size:16px; font-weight:400; line-height:1; }
+#bervas-ai-editor .bervas-ai-attachment-error { color:#a21c1c; font-size:11px; margin:5px 2px 0; }
+#bervas-ai-editor .bervas-ai-attachment-error[hidden] { display:none; }
+@media(max-width:420px) { #bervas-ai-editor .bervas-ai-hint { font-size:9px; } #bervas-ai-panel { max-height:calc(100dvh - 24px); } }

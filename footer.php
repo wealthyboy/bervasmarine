@@ -75,11 +75,19 @@
       <p class="bervas-ai-note">File uploads and chat notes are available. AI code editing is not connected yet.</p>
       <div id="bervas-ai-messages" role="log" aria-live="polite"></div>
       <form id="bervas-ai-form" enctype="multipart/form-data">
-        <label for="bervas-ai-file">Attach a file (PDF, image, DOCX or TXT)</label>
-        <input id="bervas-ai-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt">
-        <label for="bervas-ai-message">Message</label>
-        <textarea id="bervas-ai-message" maxlength="4000" rows="3" placeholder="Describe what you want to change..."></textarea>
-        <button type="submit" disabled>Save message</button>
+        <div id="bervas-ai-dropzone" class="bervas-ai-composer" aria-label="Message composer; drop files here to attach">
+          <div id="bervas-ai-attachments" class="bervas-ai-attachments" aria-live="polite"></div>
+          <label class="bervas-ai-sr-only" for="bervas-ai-message">Message</label>
+          <textarea id="bervas-ai-message" maxlength="4000" rows="2" placeholder="Describe what you want to change..."></textarea>
+          <div class="bervas-ai-composer-actions">
+            <label for="bervas-ai-file" class="bervas-ai-attach" title="Attach files" aria-label="Attach files">+
+              <input id="bervas-ai-file" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt">
+            </label>
+            <span class="bervas-ai-hint">Enter to send · Shift+Enter for new line</span>
+            <button type="submit" class="bervas-ai-send" aria-label="Send message" title="Send message" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+          </div>
+        </div>
+        <p id="bervas-ai-attachment-error" class="bervas-ai-attachment-error" role="alert" hidden></p>
       </form>
       <form class="bervas-ai-logout" method="post" action="/assets/ai-editor/logout.php">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars(bervas_ai_csrf(), ENT_QUOTES, 'UTF-8') ?>">
@@ -87,7 +95,7 @@
       </form>
     </section>
   </div>
-  <script src="/assets/ai-editor/assets/editor.js?v=2026120102" defer></script>
+  <script src="/assets/ai-editor/assets/editor.js?v=2026120103" defer></script>
   <?php endif; ?>
 
   <!-- Tether JS -->
