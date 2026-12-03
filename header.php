@@ -15,7 +15,7 @@ $bervasEditorOpen = $bervasEditorAuthenticated
 <title><?= htmlspecialchars(($pageTitle ?? 'Marine Services & Vessel Support') . ' | Bervas Marine', ENT_QUOTES, 'UTF-8') ?></title>
 <link rel="icon" href="assets/images/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/bervas-modern.css?v=20261201">
+<link rel="stylesheet" href="assets/css/bervas-modern.css?v=20261203-photos">
 <link id="bervas-theme-stylesheet" rel="stylesheet" href="/assets/ai-editor/theme-css.php">
 <?php if ($bervasEditorAuthenticated): ?><link rel="stylesheet" href="/assets/ai-editor/assets/editor.css?v=2026120106"><?php endif; ?>
 </head><body><a class="skip-link" href="#maincontent">Skip to content</a>
