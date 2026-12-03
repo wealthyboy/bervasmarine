@@ -2,6 +2,9 @@
 require_once 'config.php';
 require_once 'database.php';
 require_once __DIR__ . '/assets/ai-editor/auth.php';
+require_once __DIR__ . '/assets/ai-editor/theme.php';
+$bervasPageScope = $bervasPageScope ?? 'home';
+$bervasVisibleCopy = bervas_theme_copy($bervasHomepage ?? bervas_theme_page_settings());
 
 // Open the editor session before sending any page markup, even with PHP buffering off.
 header('Cache-Control: private, no-store');
@@ -22,3 +25,8 @@ $bervasEditorOpen = $bervasEditorAuthenticated
 <div class="topbar"><div class="wrap topbar-inner"><span>MARITIME SERVICES · OIL & GAS · GENERAL SUPPLIES</span><div><a href="mailto:info@bervasmarine.com">info@bervasmarine.com</a><span class="top-divider">/</span><a href="tel:+2348033579601">0803 357 9601</a></div></div></div>
 <header class="site-header"><div class="wrap nav-wrap"><a class="brand" href="index.php" aria-label="Bervas Marine home"><span class="brand-mark">⚓</span><span><strong>BERVAS <em>MARINE</em></strong><small>SERVICES LIMITED</small></span></a>
 <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="site-nav" aria-label="Main navigation"><a href="index.php">Home</a><a href="about.php">About Us</a><a href="services.php">Our Services</a><a href="about.php#approach">Our Approach</a><a href="contact.php">Contact</a><a class="btn btn-orange nav-cta" href="contact.php">Request a Quote <span aria-hidden="true">↗</span></a></nav></div></header>
+<?php
+$bervasPublicLayout = $bervasPageScope !== 'home' && $bervasPageScope !== ''
+    ? (bervas_theme_page_settings()[$bervasPageScope . '_blocks'] ?? null) : null;
+if ($bervasPublicLayout !== null) ob_start();
+?>

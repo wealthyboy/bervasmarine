@@ -3,13 +3,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
 
+const BERVAS_EMPTY_COPY = '[[BERVAS_EMPTY_COPY]]';
+
 /**
  * The only changes the editor can apply. Styles have fixed selectors and
  * properties; copy is rendered into fixed markup as escaped plain text.
  */
 function bervas_theme_schema(): array
 {
-    return [
+    $schema = [
         'accent' => ['label' => 'Accent color', 'type' => 'color', 'default' => '#ef782c'],
         'accent_hover' => ['label' => 'Primary button hover color', 'type' => 'color', 'default' => '#d76320'],
         'primary' => ['label' => 'Primary brand color', 'type' => 'color', 'default' => '#073e32'],
@@ -20,6 +22,8 @@ function bervas_theme_schema(): array
         'border' => ['label' => 'Divider color', 'type' => 'color', 'default' => '#e3e9e4'],
         'nav_background' => ['label' => 'Navigation background', 'type' => 'color', 'default' => '#ffffff'],
         'footer_background' => ['label' => 'Footer background', 'type' => 'color', 'default' => '#092b26'],
+        'site_text_weight' => ['label' => 'Site-wide body font weight', 'type' => 'pixels', 'min' => 0, 'max' => 800, 'default' => 0],
+        'site_heading_weight' => ['label' => 'Site-wide heading font weight', 'type' => 'pixels', 'min' => 0, 'max' => 800, 'default' => 0],
         'button_radius' => ['label' => 'Button corner radius', 'type' => 'pixels', 'min' => 0, 'max' => 32, 'default' => 5],
         'card_radius' => ['label' => 'Service card corner radius', 'type' => 'pixels', 'min' => 0, 'max' => 32, 'default' => 0],
         'section_spacing' => ['label' => 'Section vertical spacing', 'type' => 'pixels', 'min' => 32, 'max' => 140, 'default' => 100],
@@ -53,10 +57,183 @@ function bervas_theme_schema(): array
             'default' => bervas_theme_default_blocks(),
         ],
     ];
+    foreach (bervas_theme_page_catalog() as $page => $fields) {
+        foreach ($fields as $key => $value) {
+            $schema[$key] = [
+                'label' => ucfirst($page) . ' page ' . str_replace('_', ' ', substr($key, strlen($page) + 1)),
+                'type' => 'copy',
+                'maxLength' => 480,
+                'default' => $value,
+            ];
+            if (in_array($key, bervas_theme_phone_keys(), true)) {
+                $schema[$key]['label'] = $key === 'contact_landline'
+                    ? 'Contact page landline. To remove or hide this number, return exactly HIDDEN.'
+                    : 'Contact page mobile. To remove or hide this number, return exactly HIDDEN.';
+                $schema[$key]['maxLength'] = 30;
+            }
+        }
+        if ($page !== 'home') {
+            $builtins = bervas_theme_builtins($page);
+            $schema[$page . '_blocks'] = [
+                'label' => 'Ordered public sections on this page',
+                'type' => 'blocks', 'builtins' => $builtins, 'default' => bervas_theme_default_blocks($page),
+            ];
+        }
+    }
+    return $schema;
 }
 
-function bervas_theme_builtins(): array
+function bervas_theme_page_catalog(): array
 {
+    static $catalog;
+    return $catalog ??= require __DIR__ . '/page-copy.php';
+}
+
+function bervas_theme_phone_keys(): array
+{
+    return ['contact_landline', 'contact_mobile'];
+}
+
+function bervas_theme_phone_weight_keys(): array
+{
+    return ['contact_landline_weight', 'contact_mobile_weight'];
+}
+
+function bervas_theme_site_weight_keys(): array
+{
+    return ['site_text_weight', 'site_heading_weight'];
+}
+
+function bervas_theme_bold_proposal(string $page, string $instruction, array $settings, ?string $lastPhone): ?array
+{
+    if (!preg_match('/\b(?:bold|bolder|unbold|font[ -]weight)\b/i', $instruction)) {
+        return null;
+    }
+    $reset = preg_match('/\b(?:unbold|reset|normal|regular|default)\b|\b(?:not|remove|undo)\b.{0,16}\b(?:bold|font[ -]weight)\b/i', $instruction);
+    if (preg_match('/\b(?:site[ -]?wide|whole site|entire (?:site|website)|all pages|across the (?:site|website))\b/i', $instruction)) {
+        $heading = preg_match('/\b(?:headings?|titles?)\b/i', $instruction);
+        $body = preg_match('/\b(?:body\s+(?:text|copy)|paragraphs?)\b/i', $instruction);
+        $all = !$heading && !$body && preg_match('/\b(?:all|every)\s+text\b/i', $instruction);
+        if (!$heading && !$body && !$all) {
+            return ['settings' => [], 'summary' => 'Should headings or body text be bold site-wide? Say which one. No styles were changed.'];
+        }
+        $weight = $reset ? 0 : 700;
+        if (!$reset && preg_match('/\b([4-8]00)\b/', $instruction, $weightMatch)) {
+            $weight = (int)$weightMatch[1];
+        }
+        $changes = [];
+        foreach (['site_text_weight' => $body || $all, 'site_heading_weight' => $heading || $all] as $key => $enabled) {
+            if ($enabled && ($settings[$key] ?? 0) !== $weight) {
+                $changes[$key] = $weight;
+            }
+        }
+        return ['settings' => $changes, 'summary' => $changes
+            ? 'Updated only the requested font weight across the site.'
+            : 'The requested site-wide font weight is already in effect.'];
+    }
+    $noChange = ['settings' => [], 'summary' => 'To apply bold across the site, say “Make headings bold site-wide.” On the Contact page, you can also name a phone number.'];
+    if ($page !== 'contact') {
+        return $noChange;
+    }
+    $visible = [];
+    $targeted = [];
+    foreach (bervas_theme_phone_keys() as $key) {
+        $value = $settings[$key] ?? bervas_theme_page_catalog()['contact'][$key];
+        $href = bervas_theme_phone_href($value);
+        if ($href === '') {
+            continue;
+        }
+        $visible[] = $key;
+        $kind = $key === 'contact_mobile' ? 'mobile|cell(?:phone)?' : 'landline|land line';
+        $digits = preg_replace('/\D/', '', $value);
+        $candidates = array_unique([$digits, preg_replace('/\D/', '', $href)]);
+        foreach ($candidates as $candidate) {
+            $pattern = implode('[ ().+-]*', str_split($candidate));
+            if (preg_match('/(?<!\d)' . $pattern . '(?!\d)/', $instruction)) {
+                $targeted[$key] = true;
+            }
+        }
+        if (preg_match('/\b(?:' . $kind . ')\b/i', $instruction)) {
+            $targeted[$key] = true;
+        }
+    }
+    $short = preg_match('/\A\s*(?:please\s+)?(?:(?:make|set)\s+(?:it|this|that|(?:the\s+)?(?:phone\s+)?number)\s+)?(?:bold|bolder|unbold)[.!?\s]*\z/i', $instruction);
+    if (!$targeted && $short) {
+        if (in_array($lastPhone, $visible, true)) {
+            $targeted[$lastPhone] = true;
+        } elseif (count($visible) === 1) {
+            $targeted[$visible[0]] = true;
+        }
+    }
+    if (count($targeted) !== 1) {
+        return ['settings' => [], 'summary' => 'Which phone number should change? Say “Make the mobile number bold” or specify the number. No site-wide styles were changed.'];
+    }
+    $key = array_key_first($targeted);
+    $weight = $reset ? 'DEFAULT' : 'BOLD';
+    if (($settings[$key . '_weight'] ?? 'DEFAULT') === $weight) {
+        return ['settings' => [], 'summary' => 'That phone entry already uses the requested formatting.'];
+    }
+    return [
+        'settings' => [$key . '_weight' => $weight],
+        'summary' => $weight === 'BOLD' ? 'Made only the selected phone number bold.' : 'Restored the phone number’s original formatting.',
+        'phone' => $key,
+    ];
+}
+
+function bervas_theme_phone_href(string $value): string
+{
+    if (!preg_match('/\A\+?[0-9][0-9 ()-]{5,28}[0-9]\z/', $value)) {
+        return '';
+    }
+    $digits = preg_replace('/[^0-9]/', '', $value);
+    if (strlen($digits) < 7 || strlen($digits) > 15) {
+        return '';
+    }
+    if ($value[0] === '+') {
+        return $digits[0] === '0' ? '' : 'tel:+' . $digits;
+    }
+    return $digits[0] === '0' ? 'tel:+234' . substr($digits, 1) : 'tel:' . $digits;
+}
+
+function bervas_theme_contact_phones_changed(array $before, array $after): bool
+{
+    foreach (bervas_theme_phone_keys() as $key) {
+        $default = bervas_theme_page_catalog()['contact'][$key];
+        if (($before[$key] ?? $default) !== ($after[$key] ?? $default)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function bervas_theme_scope_schema(string $page): array
+{
+    $catalog = bervas_theme_page_catalog();
+    if (!isset($catalog[$page])) {
+        throw new InvalidArgumentException('Unknown public page.');
+    }
+    $schema = bervas_theme_schema();
+    $additional = array_merge(...array_values($catalog));
+    return array_filter($schema, static function (array $field, string $key) use ($page, $catalog, $additional): bool {
+        if ($field['type'] === 'blocks') {
+            return $key === ($page === 'home' ? 'homepage_blocks' : $page . '_blocks');
+        }
+        if (isset($additional[$key])) {
+            return isset($catalog[$page][$key]);
+        }
+        if ($field['type'] === 'copy' || $field['type'] === 'blocks' || in_array($key, ['hero_height', 'hero_overlay'], true)) {
+            return $page === 'home';
+        }
+        return true;
+    }, ARRAY_FILTER_USE_BOTH);
+}
+
+function bervas_theme_builtins(string $page = 'home'): array
+{
+    if ($page === 'about') return ['hero' => 'About page banner', 'intro' => 'Company introduction', 'values' => 'Mission and vision', 'safety' => 'Health safety and environment', 'approach' => 'Service methodology', 'board' => 'Leadership and board'];
+    if ($page === 'services') return ['hero' => 'Services page banner', 'cards' => 'Service cards', 'contact' => 'Request a quote'];
+    if ($page === 'contact') return ['hero' => 'Contact page banner', 'details' => 'Office and contact details'];
+    if ($page !== 'home') return ['hero' => 'Service page banner', 'details' => 'Service details and navigation'];
     return [
         'hero' => 'Hero banner and main headline',
         'intro' => 'Who We Are company introduction',
@@ -67,11 +244,11 @@ function bervas_theme_builtins(): array
     ];
 }
 
-function bervas_theme_default_blocks(): array
+function bervas_theme_default_blocks(string $page = 'home'): array
 {
     return array_map(
         static fn(string $id): array => ['kind' => 'builtin', 'id' => $id, 'title' => null, 'body' => null],
-        array_keys(bervas_theme_builtins())
+        array_keys(bervas_theme_builtins($page))
     );
 }
 
@@ -84,12 +261,12 @@ function bervas_theme_validate_copy($value, int $maxLength): string
     return $value;
 }
 
-function bervas_theme_validate_blocks($blocks): array
+function bervas_theme_validate_blocks($blocks, ?array $builtins = null): array
 {
     if (!is_array($blocks) || !array_is_list($blocks) || count($blocks) > 20) {
         throw new InvalidArgumentException('A homepage can contain up to 20 sections.');
     }
-    $builtins = bervas_theme_builtins();
+    $builtins ??= bervas_theme_builtins();
     $seen = [];
     $validated = [];
     foreach ($blocks as $block) {
@@ -135,18 +312,60 @@ function bervas_theme_validate($settings): array
             }
             $validated[$key] = strtolower($value);
         } elseif ($rule['type'] === 'copy') {
-            $validated[$key] = bervas_theme_validate_copy($value, $rule['maxLength']);
+            $validated[$key] = $value === '' ? '' : bervas_theme_validate_copy($value, $rule['maxLength']);
+            if (in_array($key, bervas_theme_phone_keys(), true) && $value !== 'HIDDEN' && bervas_theme_phone_href($value) === '') {
+                throw new InvalidArgumentException('Use a valid telephone number or hide the entry.');
+            }
+            if (in_array($key, bervas_theme_phone_weight_keys(), true) && !in_array($value, ['DEFAULT', 'BOLD'], true)) {
+                throw new InvalidArgumentException('Invalid phone weight.');
+            }
         } elseif ($rule['type'] === 'blocks') {
-            $validated[$key] = bervas_theme_validate_blocks($value);
+            $validated[$key] = bervas_theme_validate_blocks($value, $rule['builtins']);
         } else {
             if (!is_int($value) || $value < $rule['min'] || $value > $rule['max']) {
                 throw new InvalidArgumentException('Theme size is outside its allowed range.');
+            }
+            if (in_array($key, bervas_theme_site_weight_keys(), true) && !in_array($value, [0, 400, 500, 600, 700, 800], true)) {
+                throw new InvalidArgumentException('Unsupported site-wide font weight.');
             }
             $validated[$key] = $value;
         }
     }
     ksort($validated);
     return $validated;
+}
+
+function bervas_theme_layout_changes(array $before, array $after): array
+{
+    $pages = [];
+    foreach (array_keys(bervas_theme_page_catalog()) as $page) {
+        $key = $page === 'home' ? 'homepage_blocks' : $page . '_blocks';
+        $default = bervas_theme_default_blocks($page);
+        if (($before[$key] ?? $default) !== ($after[$key] ?? $default)) $pages[] = $page;
+    }
+    return $pages;
+}
+
+// Only rearrange the static top-level sections inside the public main element.
+// If the source template changes shape, leave its rendered output intact.
+function bervas_theme_render_public_layout(string $html, string $page, array $blocks): string
+{
+    $ids = array_keys(bervas_theme_builtins($page));
+    if (!preg_match('~\A(\s*<main id="maincontent">)(.*)(</main>\s*)\z~s', $html, $match)) return $html;
+    preg_match_all('~<section\b[^>]*>(?:(?!<section\b).)*?</section>~s', $match[2], $sections);
+    if (count($sections[0]) !== count($ids) || trim(preg_replace('~<section\b[^>]*>(?:(?!<section\b).)*?</section>~s', '', $match[2])) !== '') return $html;
+    $existing = array_combine($ids, $sections[0]);
+    $output = $match[1];
+    foreach ($blocks as $block) {
+        if ($block['kind'] === 'builtin') {
+            $output .= $existing[$block['id']];
+        } else {
+            $title = htmlspecialchars($block['title'], ENT_QUOTES, 'UTF-8');
+            $body = htmlspecialchars($block['body'], ENT_QUOTES, 'UTF-8');
+            $output .= '<section class="section" id="bervas-block-' . $block['id'] . '"><div class="wrap"><h2>' . $title . '</h2><p>' . $body . '</p></div></section>';
+        }
+    }
+    return $output . $match[3];
 }
 
 function bervas_theme_copy(array $settings): array
@@ -245,6 +464,17 @@ function bervas_theme_css(array $settings): string
         $rules[] = '.hero-shade{background:linear-gradient(90deg,rgba(4,32,29,.96),rgba(5,42,38,.83) 42%,rgba(5,36,34,' . $opacity . ') 100%)}';
         $mobileOpacity = sprintf('0.%02d', max(65, $settings['hero_overlay']));
         $rules[] = '@media(max-width:760px){.hero-shade{background:linear-gradient(90deg,rgba(4,32,29,.94),rgba(4,32,29,' . $mobileOpacity . '))}}';
+    }
+    foreach (['contact_landline_weight' => 'h3', 'contact_mobile_weight' => 'p'] as $key => $tag) {
+        if (($settings[$key] ?? 'DEFAULT') === 'BOLD') {
+            $rules[] = '.contact-panel ' . $tag . ' a[href^="tel:"]{font-weight:800}';
+        }
+    }
+    if (!empty($settings['site_text_weight'])) {
+        $rules[] = 'main#maincontent p,body .topbar,body .site-nav a,body .footer p{font-weight:' . $settings['site_text_weight'] . '}';
+    }
+    if (!empty($settings['site_heading_weight'])) {
+        $rules[] = 'main#maincontent :is(h1,h2,h3,h4,h5,h6),body .footer h4{font-weight:' . $settings['site_heading_weight'] . '}';
     }
     return $rules ? implode("\n", $rules) . "\n" : '';
 }

@@ -22,8 +22,7 @@
   const style = document.createElement('style');
   const MAX_FILES = 5, MAX_SIZE = 10 * 1024 * 1024, MAX_TOTAL = 30 * 1024 * 1024;
   const allowed = /\.(pdf|png|jpe?g|webp|docx|txt)$/i;
-  const editHelp = 'Edit text or styles, or add, move, or remove homepage sections. Changes go live immediately.';
-  const reloadNoticeKey = 'bervas-ai-reload-notice';
+  const editHelp = 'Describe what to change on this page. Text, section and style edits go live immediately.';
   let attachments = [], csrf = '', loading = false, dragDepth = 0;
   let mode = 'edit', canUndo = false, version = null;
   const inputByMode = { edit: '', notes: '' };
@@ -39,29 +38,26 @@
     log.appendChild(entry);
     scrollConversation();
   }
-  function onHomepage() {
-    return window.location.pathname === '/' || window.location.pathname === '/index.php';
-  }
-  function reloadHomepage(result, notice) {
-    if (result.reload !== true || !onHomepage()) return false;
+  async function updatePublishedPage(result) {
+    showLiveTheme(result);
+    const page = root.dataset.page;
+    if (!result.layoutChanged?.includes(page) && !(result.reload && page === 'home')
+      && !(result.reloadContact && page === 'contact')) return;
     try {
-      window.sessionStorage.setItem(reloadNoticeKey, notice);
+      const url = new URL(window.location.href);
+      url.searchParams.set('_bervas_version', result.version);
+      const reply = await fetch(url, { cache: 'no-store', credentials: 'same-origin', redirect: 'error' });
+      if (!reply.ok) throw new Error('Page unavailable.');
+      const incoming = new DOMParser().parseFromString(await reply.text(), 'text/html').querySelector('#maincontent');
+      const current = document.querySelector('#maincontent');
+      if (!incoming || !current) throw new Error('Page content unavailable.');
+      incoming.querySelectorAll('script').forEach(script => script.remove());
+      current.replaceChildren(...incoming.childNodes);
     } catch {
-      // The layout can still refresh when browser storage is blocked.
-    }
-    window.location.reload();
-    return true;
-  }
-  function restoreReloadNotice() {
-    if (!onHomepage()) return;
-    try {
-      const notice = window.sessionStorage.getItem(reloadNoticeKey);
-      window.sessionStorage.removeItem(reloadNoticeKey);
-      if (notice) addMessage(notice, 'system');
-    } catch {
-      // There is no notice to restore when browser storage is blocked.
+      addMessage('Saved, but this tab could not display the updated layout. Reload to see it.', 'error');
     }
   }
+
   function setPanelOpen(open, moveFocus = false) {
     panel.hidden = !open;
     toggle.hidden = open;
@@ -85,7 +81,7 @@
     editMode.setAttribute('aria-pressed', String(editing));
     notesMode.setAttribute('aria-pressed', String(!editing));
     modeNote.textContent = editing ? editHelp : 'Save a private note or upload a file. Notes and files are not sent to the AI.';
-    message.placeholder = editing ? 'E.g. Change the homepage heading to Ship with confidence' : 'Write a private note or attach files';
+    message.placeholder = editing ? 'Describe what you want to change' : 'Write a private note or attach files';
     submit.textContent = editing ? 'Apply live' : 'Save note';
     hint.textContent = editing ? 'Enter to apply · Shift+Enter for new line' : 'Enter to save · Shift+Enter for new line';
     fileInput.parentElement.hidden = previews.hidden = editing;
@@ -191,10 +187,9 @@
     log.appendChild(status);
     scrollConversation();
     try {
-      const result = await themeRequest('apply', { instruction });
+      const result = await themeRequest('apply', { instruction, page: root.dataset.page });
       const notice = result.message || 'Live site updated.';
-      if (reloadHomepage(result, notice)) return;
-      showLiveTheme(result);
+      await updatePublishedPage(result);
       addMessage(instruction, 'user');
       addMessage(notice, 'system');
       if (message.value.trim() === instruction) message.value = '';
@@ -208,8 +203,7 @@
     try {
       const result = await themeRequest('undo', { version });
       const notice = result.message || 'The last live change was undone.';
-      if (reloadHomepage(result, notice)) return;
-      showLiveTheme(result);
+      await updatePublishedPage(result);
       addMessage(notice, 'system');
     } catch (error) { addMessage(error.message, 'error'); }
     finally { loading = false; updateSubmit(); }
@@ -231,7 +225,6 @@
     finally { loading = false; updateSubmit(); }
   }
   setPanelOpen(!panel.hidden); updateSubmit();
-  restoreReloadNotice();
   if (!panel.hidden) loadEditor();
   toggle.addEventListener('click', () => { setPanelOpen(true, true); loadEditor(); });
   minimize.addEventListener('click', () => setPanelOpen(false, true));
